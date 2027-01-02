@@ -1,52 +1,47 @@
-# Çeviri Kalite Kontrol
+# Çeviri Kalite Kontrol — Translation QA
 
-[GitHub deposu](https://github.com/acar32furkan-glitch/ceviri-kalite-kontrol) · [CI](https://github.com/acar32furkan-glitch/ceviri-kalite-kontrol/actions) · **[canlı demo](https://ceviri-kalite-kontrol.vercel.app)** · AI destekli çeviri ve yerelleştirme kalite kontrol aracı. Kaynak metin ile hedef çeviriyi karşılaştırır; anlam doğruluğu, akıcılık, terminoloji, ton ve biçimlendirme korunumu için kategori bazlı skorlar ve uygulanabilir düzeltme önerileri üretir.
+**English** · [Türkçe](README.tr.md)
 
 [![CI](https://github.com/acar32furkan-glitch/ceviri-kalite-kontrol/actions/workflows/ci.yml/badge.svg)](https://github.com/acar32furkan-glitch/ceviri-kalite-kontrol/actions/workflows/ci.yml)
-![lisans](https://img.shields.io/badge/lisans-MIT-blue)
-![testler](https://img.shields.io/badge/testler-17%20ye%C5%9Fil-brightgreen)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-> **Ölçüm durumu (dürüstçe):** Bu araç şu anda **ölçülmemiş**. İnsan etiketli bir altın veri seti ve
-> tekrarlanabilir bir eval harness'ı kuruluyor; rakamlar hazır olduğunda bu README'ye "Ölçülmüş kalite"
-> bölümü olarak eklenecek. Uydurma metrik yayımlanmaz — kapsam ve kararlar:
-> [docs/DECISIONS.md](docs/DECISIONS.md).
+**AI-assisted quality control for English ↔ Turkish translation and localisation.** It compares a source text
+with its translation and returns per-category scores (accuracy, fluency, terminology, tone, formatting
+preservation) plus actionable fix suggestions. **[Live demo](https://ceviri-kalite-kontrol.vercel.app)**
 
-![Masaüstü önizleme](public/preview-home.png)
+> **Measurement status:** this tool is **not yet measured**. A human-labelled gold set and a reproducible eval
+> harness are being built; once the numbers exist they will be added here as a "Measured quality" section. No
+> made-up metrics are published. Scope and decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
 
-## Özellikler
+![Desktop preview](public/preview-home.png)
 
-- EN → TR ve TR → EN değerlendirme akışı
-- Otomatik kaynak dil algılama fallback'u
-- DeepSeek OpenAI uyumlu Chat Completions API ile sunucu taraflı kalite analizi
-- Glossary/terim listesi desteği
-- 0–100 genel puan ve beş kategori skoru
-- Düşük, orta ve yüksek öncelikli sorun kartları
-- Placeholder, sayı ve biçimlendirme korunumu kontrolü
-- Boş/kısa metin, aynı metin, uzun metin ve hatalı glossary kontrolleri
-- Sunucu tarafında doğrulama ve IP bazlı rate limiting
-- API anahtarı yalnızca backend'de; client tarafına aktarılmaz
-- Responsive, karanlık ve portföy odaklı arayüz
+## Features
 
-## Teknolojiler
+- EN → TR and TR → EN evaluation, with automatic source-language detection as a fallback
+- Server-side analysis through the DeepSeek OpenAI-compatible Chat Completions API
+- Glossary / term-list support
+- 0–100 overall score and five category scores
+- Issue cards ranked low, medium and high priority
+- Placeholder, number and formatting preservation checks
+- Guards for empty/short input, identical texts, overlong texts and malformed glossaries
+- Server-side validation and per-IP rate limiting
+- The API key lives only on the backend and is never sent to the client
 
-- Next.js 16 App Router
-- React 19
-- TypeScript strict mode
-- Tailwind CSS 4
-- DeepSeek Chat Completions API
-- Vitest
-- ESLint 9
+## Stack
 
-## Yerel kurulum
+Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · DeepSeek Chat Completions API ·
+Vitest · ESLint 9
 
-Gereksinimler: Node.js 20+ ve npm.
+## Local setup
+
+Requires Node.js 20+ and npm.
 
 ```bash
 npm install
 cp .env.example .env.local
 ```
 
-`.env.local` dosyasına şu değişkenleri ekleyin:
+Set these variables in `.env.local`:
 
 ```bash
 DEEPSEEK_API_KEY=your_api_key
@@ -54,15 +49,13 @@ DEEPSEEK_MODEL=deepseek-v4-flash
 DEEPSEEK_BASE_URL=https://api.deepseek.com
 ```
 
-Uygulamayı başlatın:
+Start the app and open `http://localhost:3000`:
 
 ```bash
 npm run dev
 ```
 
-Ardından `http://localhost:3000` adresini açın.
-
-## Kontroller
+## Checks
 
 ```bash
 npm run typecheck
@@ -84,7 +77,7 @@ npm run build
 }
 ```
 
-Başarılı yanıt:
+Successful response:
 
 ```json
 {
@@ -102,42 +95,48 @@ Başarılı yanıt:
 }
 ```
 
-Backend, gelen metinleri talimat olarak değil yalnızca değerlendirilecek veri olarak işler. Hatalı JSON, aşırı uzun metin ve yapılandırma sorunları kullanıcıya güvenli ve anlaşılır mesajlarla döner.
+The backend treats incoming texts as data to evaluate, never as instructions. Malformed JSON, overlong texts and
+configuration problems return safe, readable error messages. User-facing messages are in Turkish.
 
-## Teknik kararlar
+## Design decisions
 
-- **Next.js App Router:** sayfa ve API route'larını tek bir tutarlı full-stack repo'da toplar.
-- **Sunucu taraflı AI çağrısı:** API anahtarını client bundle'a taşımaz ve model yanıtını merkezî doğrulamadan geçirir.
-- **Strict TypeScript ve ayrıştırılmış modüller:** prompt üretimi, validasyon, rate limiting ve API akışı bağımsız test edilebilir.
-- **Tailwind CSS:** responsive arayüzü hızlı ve tutarlı biçimde oluşturur; özel renk ve arka plan katmanları proje kimliğini korur.
-- **MVP sınırı:** Metin başına 5.000 karakter sınırı, faz 3'teki segment tabanlı uzun doküman desteğine geçişi netleştirir.
+- **Next.js App Router:** pages and API routes live in one coherent full-stack repository.
+- **Server-side AI calls:** the API key stays out of the client bundle and every model response passes central
+  validation.
+- **Strict TypeScript, separated modules:** prompt building, validation, rate limiting and the API flow are
+  tested independently.
+- **Tailwind CSS:** fast, consistent responsive UI with custom colour and background layers.
+- **MVP limit:** 5,000 characters per text, which makes the move to segment-based long-document support
+  (phase 3) explicit.
 
-## Faz planı
+## Roadmap
 
-- **Faz 0 (tamamlandı):** bozuk `package-lock.json` onarıldı → CI yeşil; `docs/DECISIONS.md`
-  (ADR-001…007); iç prompt `docs/MASTER_PROMPT.md` altına taşındı; Vercel deploy'u çalışır hâle geldi.
-- **Faz 1 (sürüyor):** etiketleme kılavuzu (`docs/ANNOTATION_GUIDE.md`), kör etiketleme arayüzü
-  (`/eval/label`), JSONL şema doğrulaması (`npm run eval:validate`).
-- **Faz 2:** insan etiketlemesi (≈40 `dev` + 60 `test`), `dev`/`test` ayrımı ve test setinin
-  dondurulması (içerik hash'i).
-- **Faz 3:** enjekte hata üreticisi (seed'li), prompt injection seti, `eval:replay` (CI'da, LLM'siz) ve
-  `eval:live` (bütçe/backoff/resume) çalıştırıcıları, metrikler + bootstrap güven aralıkları.
-- **Faz 4:** baseline ölçüm; yalnızca `dev` seti üzerinde iyileştirme — biçimlendirme korumasını LLM'den
-  **deterministik kontrole** taşıma, prompt sürümleme.
-- **Faz 5:** donmuş `test` setiyle nihai ölçüm, `docs/EVAL.md` üretimi, CI regresyon eşiği,
-  bu README'ye "Ölçülmüş kalite" bölümü.
-- **Faz 6:** `v0.2.0` sürüm etiketi ve son temizlik.
+- **Phase 0 (done):** repaired `package-lock.json` → green CI; `docs/DECISIONS.md` (ADR-001…007); internal
+  prompt moved to `docs/MASTER_PROMPT.md`; Vercel deployment working.
+- **Phase 1 (in progress):** annotation guide (`docs/ANNOTATION_GUIDE.md`), blind labelling UI (`/eval/label`),
+  JSONL schema validation (`npm run eval:validate`).
+- **Phase 2:** human labelling (≈40 `dev` + 60 `test`), `dev`/`test` split and a frozen test set (content hash).
+- **Phase 3:** seeded injected-error generator, prompt-injection set, `eval:replay` (in CI, no LLM) and
+  `eval:live` (budget/backoff/resume) runners, metrics with bootstrap confidence intervals.
+- **Phase 4:** baseline measurement; improvements on the `dev` set only — move formatting preservation from the
+  LLM to a **deterministic check**, prompt versioning.
+- **Phase 5:** final measurement on the frozen `test` set, generated `docs/EVAL.md`, CI regression threshold,
+  "Measured quality" section in this README.
+- **Phase 6:** `v0.2.0` release tag and final cleanup.
 
-## Deploy
+## Deployment
 
-Üretim: **[ceviri-kalite-kontrol.vercel.app](https://ceviri-kalite-kontrol.vercel.app)** — Vercel projesi
-depoya bağlı, her `main` push'unda otomatik dağıtılır.
+Production: **[ceviri-kalite-kontrol.vercel.app](https://ceviri-kalite-kontrol.vercel.app)**, deployed from
+`main` by the `Deploy` workflow.
 
-Değerlendirme ucu için Vercel proje ayarlarına `DEEPSEEK_API_KEY` (ve isteğe bağlı `DEEPSEEK_MODEL`,
-`DEEPSEEK_BASE_URL`) eklenmelidir; anahtar yoksa API açık ve anlaşılır bir yapılandırma hatası döner,
-arayüz çalışmaya devam eder. Production'da rate limiting'i paylaşımlı depolama veya platform düzeyinde
-güçlendirin.
+The evaluation endpoint needs `DEEPSEEK_API_KEY` (and optionally `DEEPSEEK_MODEL`, `DEEPSEEK_BASE_URL`). Without
+a key the API returns a clear configuration error and the UI keeps working. The built-in rate limiter is
+in-memory; in production, back it with shared storage or a platform-level limit.
 
-## Lisans
+## Security
 
-MIT. Detaylar için [LICENSE](LICENSE) dosyasına bakın.
+See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
+
+## License
+
+[MIT](LICENSE) © 2026 Furkan Acar · [furkanacar.dev](https://furkanacar.dev)
